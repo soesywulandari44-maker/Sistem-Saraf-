@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroLab — Media Pembelajaran Sistem Saraf Manusia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@400;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --purple: #6C5CE7;
+      --purple-dark: #5B4BD6;
+      --blue: #0984E3;
+      --teal: #00CEC9;
+      --teal-dark: #007A78;
+      --amber: #FDCB6E;
+      --bg: #F8F9FA;
+      --surface: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --success: #059669;
+      --danger: #DC2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
+    .mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+      background: none;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      overflow-x: auto;
+    }
+
+    .nav-btn {
+      position: relative;
+      background: none;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 10px 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.18s ease;
+    }
+
+    .nav-btn:hover { color: var(--text); }
+    .nav-btn.active { color: var(--purple); }
+    .nav-btn.active::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 2.5px;
+      background: var(--purple);
+      border-radius: 99px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: var(--purple); color: #fff; padding: 10px 18px; font-size: 0.85rem; }
+    .btn-primary:hover:not(:disabled) { background: var(--purple-dark); }
+    .btn-lg { padding: 14px 28px; font-size: 1rem; }
+    .btn-teal { background: rgba(0, 206, 201, 0.16); color: var(--teal-dark); padding: 14px 22px; font-size: 0.95rem; }
+    .btn-teal:hover { background: rgba(0, 206, 201, 0.28); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 9px 16px; font-size: 0.85rem; }
+    .btn-outline:hover:not(:disabled) { background: #F1F5F9; }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 36px;
+    }
+
+    .kicker { font-size: 0.8rem; font-weight: 800; color: var(--purple); margin-bottom: 10px; }
+    .hero-title { font-size: clamp(1.9rem, 3.5vw, 3rem); font-weight: 800; line-height: 1.15; color: var(--text); text-wrap: balance; }
+    .hero-desc { margin-top: 16px; color: #475569; font-size: 1.05rem; max-width: 60ch; }
+    .hero-actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .hero-visual {
+      background: #0F172A;
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid #1E293B;
+      text-align: center;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Segmented Tabs */
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #E2E8F0;
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--purple);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Neuron Sandbox */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .svg-stage {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 16px 0;
+    }
+
+    .part-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .part-btn {
+      border: none;
+      background: #F1F5F9;
+      color: #334155;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .part-btn.active { background: var(--purple); color: #fff; }
+
+    @keyframes impulseFlow {
+      0% { stroke-dashoffset: 480; opacity: 0.2; }
+      20% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.2; }
+    }
+    .impulse-anim {
+      stroke-dasharray: 28 452;
+      animation: impulseFlow 2.3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    /* Flip Cards */
+    .flip-wrap {
+      perspective: 1000px;
+      height: 300px;
+    }
+    .flip-btn {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+    }
+    .flip-btn.flipped { transform: rotateY(180deg); }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flip-back {
+      background: #fff;
+      border: 1px solid var(--border);
+      transform: rotateY(180deg);
+      color: var(--text);
+    }
+
+    /* Flow Diagram */
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .flow-node {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .flow-node.passed { background: rgba(0, 206, 201, 0.1); border-color: rgba(0, 206, 201, 0.45); }
+    .flow-node.current { background: #0F172A; color: #fff; border-color: #0F172A; transform: translateY(-2px); }
+
+    /* Reflex Simulator */
+    .reflex-pad {
+      width: 100%;
+      min-height: 320px;
+      border-radius: 20px;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.12s ease;
+    }
+    .pad-idle { background: var(--purple); color: #fff; }
+    .pad-waiting { background: var(--amber); color: #0F172A; }
+    .pad-ready { background: var(--teal); color: #0F172A; }
+    .pad-early { background: var(--danger); color: #fff; }
+    .pad-result { background: var(--blue); color: #fff; }
+
+    /* Quiz */
+    .quiz-box { max-width: 780px; margin: 0 auto; }
+    .progress-track { width: 100%; height: 10px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; background: var(--purple); transition: width 0.3s ease; }
+
+    .opt-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: 10px;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--purple); background: rgba(108, 92, 231, 0.04); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.correct { border-color: var(--success); background: rgba(5, 150, 105, 0.09); }
+    .opt-btn.wrong { border-color: var(--danger); background: rgba(220, 38, 38, 0.09); }
+
+    .opt-letter {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: #F1F5F9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); font-size: 0.78rem; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: #fff;
+      padding: 18px 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid, .sandbox-grid, .grid-3, .grid-4, .flow-steps {
+        grid-template-columns: 1fr;
+      }
+      .hide-sm { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .impulse-anim { animation: none; stroke-dasharray: none; }
+      .flip-btn { transition: none; }
+    }
+
+    /* Music Backsound Widget */
+    .music-dock {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .music-panel {
+      width: 300px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+      display: none;
+    }
+    .music-panel.open { display: block; }
+    .music-bar {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <button class="brand" onclick="switchTab('beranda')">NeuroLab</button>
+      <nav aria-label="Menu Utama">
+        <button class="nav-btn active" data-tab="beranda" onclick="switchTab('beranda')">Beranda</button>
+        <button class="nav-btn" data-tab="materi" onclick="switchTab('materi')">Materi</button>
+        <button class="nav-btn" data-tab="simulasi" onclick="switchTab('simulasi')">Simulasi</button>
+        <button class="nav-btn" data-tab="kuis" onclick="switchTab('kuis')">Kuis</button>
+      </nav>
+      <button class="btn btn-primary hide-sm" onclick="switchTab('kuis')">Latihan Soal</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: BERANDA -->
+    <section id="tab-beranda" class="tab-panel active">
+      <div class="hero-grid">
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="kicker">Biologi SMP &amp; SMA · Media Pembelajaran Interaktif</div>
+            <h1 class="hero-title">Sistem Saraf pada Manusia</h1>
+            <p class="hero-desc">
+              Pelajari cara kerja miliaran sel saraf dalam menghantarkan impuls listrik, mengenal bagian otak dan sumsum tulang belakang, membedakan gerak sadar dengan gerak refleks, serta uji waktu reaksimu secara langsung!
+            </p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" onclick="startLearningWithMusic()">Mulai Belajar →</button>
+            <button class="btn btn-teal" onclick="switchTab('simulasi')">⚡ Uji Refleks Tangan</button>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;color:#94A3B8;">
+            <span>Pusat Koordinasi Tubuh</span>
+            <span>Kecepatan ~100 m/dtk</span>
+          </div>
+          <svg viewBox="0 0 360 250" style="width:100%;max-width:320px;margin:12px auto;display:block;" aria-label="Ilustrasi otak dan sumsum tulang belakang">
+            <path d="M 180 138 L 180 240" stroke="#00CEC9" stroke-width="11" stroke-linecap="round"/>
+            <path d="M 174 164 Q 125 158 76 176 M 186 164 Q 235 158 284 176 M 174 196 Q 125 190 76 208 M 186 196 Q 235 190 284 208 M 174 226 Q 125 220 76 238 M 186 226 Q 235 220 284 238" stroke="#0984E3" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 118 100 C 110 62, 140 34, 180 34 C 222 34, 252 62, 244 100 C 240 122, 220 134, 198 130 C 188 138, 172 138, 162 130 C 140 134, 122 122, 118 100 Z" fill="#6C5CE7" stroke="#A29BFE" stroke-width="2.5"/>
+            <ellipse cx="204" cy="128" rx="22" ry="13" fill="#0984E3" stroke="#74B9FF" stroke-width="2"/>
+            <circle cx="155" cy="72" r="4.5" fill="#FDCB6E"/><circle cx="205" cy="78" r="4.5" fill="#00CEC9"/><circle cx="180" cy="108" r="5" fill="#FDCB6E"/>
+          </svg>
+          <div class="hero-stats">
+            <div><div class="mono-num" style="font-size:1.1rem;font-weight:800;color:#FDCB6E;">86 M</div><div style="font-size:0.72rem;color:#94A3B8;">Neuron Otak</div></div>
+            <div><div class="mono-num" style="font-size:1.1rem;font-weight:800;color:#00CEC9;">100 m/s</div><div style="font-size:0.72rem;color:#94A3B8;">Laju Mielin</div></div>
+            <div><div class="mono-num" style="font-size:1.1rem;font-weight:800;color:#74B9FF;">43 Psg</div><div style="font-size:0.72rem;color:#94A3B8;">Saraf Tepi</div></div>
+          </div>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.35rem;margin-bottom:6px;">Tujuan Pembelajaran</h2>
+      <p style="color:var(--muted);font-size:0.92rem;margin-bottom:18px;">Tiga kompetensi utama yang akan kamu kuasai melalui modul interaktif ini:</p>
+      <div class="grid-3">
+        <div class="card">
+          <div style="font-weight:800;color:var(--purple);font-size:0.82rem;margin-bottom:6px;">01 · Struktur Sel</div>
+          <h3 style="font-size:1.05rem;margin-bottom:8px;">Bagian &amp; Fungsi Neuron</h3>
+          <p style="font-size:0.9rem;color:#475569;">Mengenali dendrit, badan sel, akson, selubung mielin, nodus Ranvier, dan sinapsis lewat diagram SVG interaktif.</p>
+        </div>
+        <div class="card">
+          <div style="font-weight:800;color:var(--blue);font-size:0.82rem;margin-bottom:6px;">02 · Organisasi Saraf</div>
+          <h3 style="font-size:1.05rem;margin-bottom:8px;">Saraf Pusat &amp; Saraf Tepi</h3>
+          <p style="font-size:0.9rem;color:#475569;">Membedakan fungsi otak besar, otak kecil, sumsum lanjutan, sumsum tulang belakang, serta saraf simpatik dan parasimpatik.</p>
+        </div>
+        <div class="card">
+          <div style="font-weight:800;color:var(--teal-dark);font-size:0.82rem;margin-bottom:6px;">03 · Mekanisme Impuls</div>
+          <h3 style="font-size:1.05rem;margin-bottom:8px;">Gerak Sadar &amp; Refleks</h3>
+          <p style="font-size:0.9rem;color:#475569;">Menelusuri urutan jalannya impuls saraf dan menguji waktu reaksi tangan secara nyata dalam milidetik.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MATERI INTERAKTIF -->
+    <section id="tab-materi" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <div class="kicker" style="margin-bottom:4px;">Peta Konsep &amp; Materi Interaktif</div>
+          <h2 style="font-size:1.65rem;">Eksplorasi Sistem Saraf Manusia</h2>
+        </div>
+        <div class="segmented" role="tablist">
+          <button class="seg-btn active" data-sub="neuron" onclick="switchSubMateri('neuron')">1. Sel Saraf (Neuron)</button>
+          <button class="seg-btn" data-sub="pusat-tepi" onclick="switchSubMateri('pusat-tepi')">2. Saraf Pusat &amp; Tepi</button>
+          <button class="seg-btn" data-sub="gerak" onclick="switchSubMateri('gerak')">3. Gerak Sadar &amp; Refleks</button>
+        </div>
+      </div>
+
+      <!-- SUB 1: NEURON SVG -->
+      <div id="sub-neuron" class="sub-panel">
+        <div class="sandbox-grid">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <h3 style="font-size:1.1rem;">Diagram Interaktif Sel Saraf</h3>
+                <p style="font-size:0.85rem;color:var(--muted);">Klik bagian neuron pada gambar SVG untuk melihat penjelasan fungsinya.</p>
+              </div>
+              <button class="btn btn-outline" id="toggle-pulse-btn" onclick="toggleImpulse()">⏸ Hentikan Impuls</button>
+            </div>
+
+            <div class="svg-stage">
+              <svg viewBox="0 0 820 330" style="width:100%;height:auto;" role="img" aria-label="Diagram Neuron Interaktif">
+                <defs>
+                  <linearGradient id="axG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0984E3"/><stop offset="100%" stop-color="#00CEC9"/></linearGradient>
+                </defs>
+                <text x="24" y="26" fill="#64748B" font-size="11" font-weight="700">Arah Impuls Listrik →</text>
+
+                <!-- 1. Dendrit -->
+                <g style="cursor:pointer" onclick="selectNeuronPart('dendrit')">
+                  <circle cx="110" cy="165" r="76" fill="transparent"/>
+                  <g stroke="#6C5CE7" stroke-width="5.5" stroke-linecap="round" fill="none">
+                    <path d="M 145 144 Q 112 106 85 84 M 112 106 L 118 68 M 85 84 L 54 74 M 85 84 L 68 108"/>
+                    <path d="M 134 158 Q 92 142 58 138 M 92 142 L 72 121 M 58 138 L 35 131"/>
+                    <path d="M 134 174 Q 92 190 58 198 M 92 190 L 68 210 M 58 198 L 42 220"/>
+                    <path d="M 148 190 Q 114 230 86 254 M 114 230 L 122 268 M 86 254 L 58 264"/>
+                  </g>
+                  <text x="44" y="52" fill="#6C5CE7" font-size="12.5" font-weight="800">1. Dendrit</text>
+                </g>
+
+                <!-- 3. Akson -->
+                <g style="cursor:pointer" onclick="selectNeuronPart('akson')">
+                  <rect x="210" y="146" width="440" height="38" fill="transparent"/>
+                  <path d="M 210 165 L 645 165" stroke="url(#axG)" stroke-width="11" stroke-linecap="round"/>
+                  <text x="235" y="114" fill="#007A78" font-size="12.5" font-weight="800">3. Akson</text>
+                </g>
+
+                <!-- 2. Badan Sel -->
+                <g style="cursor:pointer" onclick="selectNeuronPart('badan_sel')">
+                  <path d="M 135 137 C 150 111, 198 113, 224 143 C 238 159, 238 171, 224 187 C 198 217, 150 219, 135 193 C 124 175, 124 155, 135 137 Z" fill="#0984E3" stroke="#0666B2" stroke-width="2"/>
+                  <circle cx="176" cy="165" r="21" fill="#6C5CE7" stroke="#fff" stroke-width="2.5"/>
+                  <text x="142" y="252" fill="#0984E3" font-size="12.5" font-weight="800">2. Badan Sel</text>
+                </g>
+
+                <!-- 4. Selubung Mielin -->
+                <g style="cursor:pointer" onclick="selectNeuronPart('mielin')">
+                  <rect x="285" y="143" width="72" height="44" rx="18" fill="#FDCB6E" stroke="#E1A832" stroke-width="1.8"/>
+                  <rect x="378" y="143" width="72" height="44" rx="18" fill="#FDCB6E" stroke="#E1A832" stroke-width="1.8"/>
+                  <rect x="471" y="143" width="72" height="44" rx="18" fill="#FDCB6E" stroke="#E1A832" stroke-width="1.8"/>
+                  <rect x="564" y="143" width="72" height="44" rx="18" fill="#FDCB6E" stroke="#E1A832" stroke-width="1.8"/>
+                  <text x="366" y="96" fill="#B45309" font-size="12.5" font-weight="800">4. Selubung Mielin</text>
+                </g>
+
+                <!-- 5. Nodus Ranvier -->
+                <g style="cursor:pointer" onclick="selectNeuronPart('nodus_ranvier')">
+                  <circle cx="367" cy="165" r="7" fill="#fff" stroke="#E17055" stroke-width="2.5"/>
+                  <circle cx="460" cy="165" r="7" fill="#fff" stroke="#E17055" stroke-width="2.5"/>
+                  <circle cx="553" cy="165" r="7" fill="#fff" stroke="#E17055" stroke-width="2.5"/>
+                  <text x="415" y="252" fill="#C0392B" font-size="12.5" font-weight="800">5. Nodus Ranvier</text>
+                </g>
+
+                <!-- 6. Sinapsis -->
+                <g style="cursor:pointer" onclick="selectNeuronPart('sinapsis')">
+                  <circle cx="712" cy="165" r="66" fill="transparent"/>
+                  <g stroke="#00CEC9" stroke-width="5" stroke-linecap="round" fill="none">
+                    <path d="M 645 165 Q 675 130 708 107"/><path d="M 645 165 Q 682 151 720 145"/>
+                    <path d="M 645 165 Q 682 179 720 185"/><path d="M 645 165 Q 675 200 708 223"/>
+                  </g>
+                  <circle cx="712" cy="105" r="7.5" fill="#6C5CE7" stroke="#fff" stroke-width="2"/>
+                  <circle cx="724" cy="145" r="7.5" fill="#6C5CE7" stroke="#fff" stroke-width="2"/>
+                  <circle cx="724" cy="185" r="7.5" fill="#6C5CE7" stroke="#fff" stroke-width="2"/>
+                  <circle cx="712" cy="225" r="7.5" fill="#6C5CE7" stroke="#fff" stroke-width="2"/>
+                  <text x="686" y="68" fill="#6C5CE7" font-size="12.5" font-weight="800">6. Sinapsis</text>
+                </g>
+
+                <path id="neuron-impulse-line" d="M 65 139 Q 125 157 176 165 L 367 165 Q 413 131 460 165 Q 506 131 553 165 L 720 145" fill="none" stroke="#FDCB6E" stroke-width="4.5" stroke-linecap="round" class="impulse-anim" style="pointer-events:none;"/>
+              </svg>
+            </div>
+
+            <div class="part-chips" id="neuron-chips"></div>
+          </div>
+
+          <div class="card" id="neuron-detail-card" style="display:flex;flex-direction:column;justify-content:space-between;"></div>
+        </div>
+      </div>
+
+      <!-- SUB 2: SARAF PUSAT & TEPI -->
+      <div id="sub-pusat-tepi" class="sub-panel" style="display:none;">
+        <h3 style="font-size:1.2rem;margin-bottom:6px;">Sistem Saraf Pusat (Otak &amp; Sumsum Tulang Belakang)</h3>
+        <p style="font-size:0.9rem;color:var(--muted);margin-bottom:18px;">Klik setiap kartu berwarna untuk membalik dan melihat fungsi detailnya.</p>
+        <div class="grid-4" id="cns-cards"></div>
+
+        <h3 style="font-size:1.2rem;margin:36px 0 6px;">Sistem Saraf Tepi: Sadar (Somatik) vs Tak Sadar (Otonom)</h3>
+        <p style="font-size:0.9rem;color:var(--muted);margin-bottom:18px;">Saraf simpatik dan parasimpatik bekerja secara antagonis (berlawanan) untuk menjaga keseimbangan organ.</p>
+        <div class="grid-3" id="pns-cards"></div>
+      </div>
+
+      <!-- SUB 3: GERAK SADAR & REFLEKS -->
+      <div id="sub-gerak" class="sub-panel" style="display:none;">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--border);">
+            <div>
+              <h3 style="font-size:1.15rem;">Diagram Alur Impuls Langkah-demi-Langkah</h3>
+              <p style="font-size:0.88rem;color:var(--muted);">Bandingkan perjalanan sinyal antara gerak sadar dan gerak refleks.</p>
+            </div>
+            <div class="segmented">
+              <button class="seg-btn active" id="mode-sadar-btn" onclick="setFlowMode('sadar')">Gerak Sadar</button>
+              <button class="seg-btn" id="mode-refleks-btn" onclick="setFlowMode('refleks')">Gerak Refleks</button>
+            </div>
+          </div>
+
+          <div id="flow-scenario" style="margin-top:16px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:0.9rem;font-weight:700;"></div>
+          <div class="flow-steps" id="flow-nodes"></div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
+            <div id="flow-detail" style="max-width:650px;"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-outline" id="flow-prev" onclick="stepFlow(-1)">← Sebelumnya</button>
+              <button class="btn btn-outline" id="flow-next" onclick="stepFlow(1)">Berikutnya →</button>
+              <button class="btn btn-primary" id="flow-play" onclick="toggleAutoFlow()">▶ Putar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SIMULASI UJI REFLEKS -->
+    <section id="tab-simulasi" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <div class="kicker" style="color:var(--teal-dark);margin-bottom:4px;">Simulasi Mini · Eksplorasi</div>
+          <h2 style="font-size:1.65rem;">Uji Refleks &amp; Waktu Reaksi Tangan</h2>
+        </div>
+        <button class="btn btn-outline" onclick="resetReflexStats()">↺ Reset Statistik</button>
+      </div>
+
+      <div class="sandbox-grid">
+        <div>
+          <button id="reflex-pad" class="reflex-pad pad-idle" onclick="handleReflexClick()">
+            <span id="pad-title" class="font-display mono-num" style="font-size:2rem;font-weight:800;">Klik Area Ini untuk Mulai</span>
+            <span id="pad-sub" style="margin-top:10px;font-size:0.95rem;max-width:420px;">Tunggu sampai warna kotak berubah menjadi Tosca, lalu klik secepat mungkin.</span>
+          </button>
+
+          <div class="grid-3" style="margin-top:16px;">
+            <div class="card" style="padding:16px;">
+              <div style="font-size:0.75rem;color:var(--muted);font-weight:700;">Terakhir</div>
+              <div id="stat-last" class="font-display mono-num" style="font-size:1.4rem;font-weight:800;margin-top:4px;">—</div>
+            </div>
+            <div class="card" style="padding:16px;">
+              <div style="font-size:0.75rem;color:var(--muted);font-weight:700;">Tercepat</div>
+              <div id="stat-best" class="font-display mono-num" style="font-size:1.4rem;font-weight:800;color:var(--success);margin-top:4px;">—</div>
+            </div>
+            <div class="card" style="padding:16px;">
+              <div style="font-size:0.75rem;color:var(--muted);font-weight:700;">Rata-rata</div>
+              <div id="stat-avg" class="font-display mono-num" style="font-size:1.4rem;font-weight:800;color:var(--blue);margin-top:4px;">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <h3 style="font-size:1.1rem;padding-bottom:12px;border-bottom:1px solid var(--border);">Analisis Jalur Saraf Impuls</h3>
+            <div id="reflex-feedback" style="margin-top:16px;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:0.9rem;color:#475569;">
+              Lakukan minimal 1 uji klik untuk mengetahui kategori kecepatan reaksimu.
+            </div>
+            <ol style="margin-top:18px;padding-left:20px;font-size:0.88rem;color:#334155;display:flex;flex-direction:column;gap:8px;">
+              <li><strong>Retina Mata:</strong> Menangkap perubahan cahaya &amp; warna (~20–40 ms).</li>
+              <li><strong>Saraf Optik → Otak Besar:</strong> Korteks visual &amp; motorik memutuskan klik.</li>
+              <li><strong>Sumsum Tulang Belakang → Neuron Motorik:</strong> Mengirim sinyal ke otot jari.</li>
+              <li><strong>Otot Jari (Efektor):</strong> Berkontraksi menekan tombol layar.</li>
+            </ol>
+          </div>
+          <p style="margin-top:18px;font-size:0.8rem;color:var(--muted);padding-top:12px;border-top:1px solid var(--border);">
+            Catatan: Uji klik layar termasuk gerak sadar cepat (± 200–300 ms), sedangkan refleks sumsum tulang belakang sejati hanya ± 30–70 ms.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LATIHAN SOAL (KUIS) -->
+    <section id="tab-kuis" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <div class="kicker" style="margin-bottom:4px;">Evaluasi Pemahaman · 12 Soal (C1–C4 HOTS)</div>
+          <h2 style="font-size:1.65rem;">Latihan Soal Sistem Saraf Manusia</h2>
+        </div>
+      </div>
+      <div class="quiz-box" id="quiz-container"></div>
+    </section>
+  </main>
+
+  <footer>
+    NeuroLab · Media Pembelajaran Interaktif Biologi SMP/SMA (Sistem Saraf pada Manusia)
+  </footer>
+
+  <!-- Floating Backsound Music Player -->
+  <div class="music-dock">
+    <audio id="custom-ost-audio" loop style="display:none;"></audio>
+    <input id="custom-ost-input" type="file" accept="audio/*" style="display:none;" onchange="handleCustomOstUpload(event)" />
+    <div id="music-panel" class="music-panel">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-size:0.72rem;font-weight:800;color:var(--purple);">Backsound Pembelajaran</div>
+          <div id="music-track-title" style="font-family:'Poppins',sans-serif;font-size:0.86rem;font-weight:700;margin-top:2px;">Nuansa Avatar · Kalimba &amp; Seruling</div>
+        </div>
+        <button class="btn btn-outline" style="padding:4px 8px;font-size:0.75rem;" onclick="toggleMusicPanel()">✕</button>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;margin-bottom:6px;">
+          <span>Volume Musik</span>
+          <span id="music-vol-label" class="mono-num" style="color:var(--purple);">45%</span>
+        </div>
+        <input id="music-vol-slider" type="range" min="0" max="100" value="45" oninput="setMusicVolume(this.value)" style="width:100%;accent-color:var(--purple);cursor:pointer;" />
+      </div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+        <button class="btn btn-outline" style="width:100%;font-size:0.78rem;" onclick="document.getElementById('custom-ost-input').click()">📁 Muat File MP3 OST Sendiri</button>
+        <button id="reset-synth-btn" class="nav-btn" style="display:none;width:100%;font-size:0.74rem;color:var(--purple);margin-top:4px;padding:4px;" onclick="resetToBuiltInSynth()">Kembali ke Melodi Bawaan</button>
+      </div>
+    </div>
+    <div class="music-bar">
+      <button id="music-play-btn" class="btn" style="padding:8px 14px;font-size:0.78rem;background:#F1F5F9;color:#1E293B;border-radius:8px;" onclick="toggleBacksound()">▶ Putar Musik Avatar</button>
+      <button class="btn" style="padding:8px 10px;font-size:0.78rem;background:transparent;color:#475569;" onclick="toggleMusicPanel()" title="Pengaturan Musik">🎵 ▴</button>
+    </div>
+  </div>
+
+  <script>
+    // === NAVIGATION ===
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.getElementById('tab-' + tabName).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchSubMateri(subName) {
+      document.querySelectorAll('.sub-panel').forEach(el => el.style.display = 'none');
+      document.getElementById('sub-' + subName).style.display = 'block';
+      document.querySelectorAll('.seg-btn[data-sub]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sub === subName);
+      });
+    }
+
+    // === SUB 1: NEURON INTERACTIVE ===
+    const NEURON_PARTS = [
+      { id: 'dendrit', name: 'Dendrit', latin: 'Dendrite', color: '#6C5CE7', role: 'Penerima impuls awal', desc: 'Penjuluran pendek bercabang dari badan sel yang menerima rangsangan dari reseptor atau neuron lain lalu meneruskannya ke badan sel.', analogy: 'Antena penerima sinyal pada menara komunikasi.' },
+      { id: 'badan_sel', name: 'Badan Sel (Soma)', latin: 'Perikaryon', color: '#0984E3', role: 'Pusat pengolahan & metabolisme', desc: 'Bagian utama yang berisi inti sel (nukleus) dan sitoplasma. Berfungsi mengolah impuls masuk serta menjaga metabolisme sel saraf.', analogy: 'Prosesor utama (CPU) yang mengolah data masuk.' },
+      { id: 'akson', name: 'Akson (Neurit)', latin: 'Axon', color: '#00CEC9', role: 'Penghantar impuls menjauhi badan sel', desc: 'Serabut panjang tunggal yang menghantarkan impuls listrik dari badan sel menuju ujung terminal akson.', analogy: 'Kabel serat optik utama penyalur sinyal jarak jauh.' },
+      { id: 'mielin', name: 'Selubung Mielin', latin: 'Myelin Sheath', color: '#FDCB6E', role: 'Pelindung & isolator akson', desc: 'Lapisan lemak pembungkus akson yang dibentuk oleh sel Schwann. Mencegah kebocoran listrik dan mempercepat hantaran impuls.', analogy: 'Karet isolator pembungkus kabel listrik.' },
+      { id: 'nodus_ranvier', name: 'Nodus Ranvier', latin: 'Node of Ranvier', color: '#E17055', role: 'Titik loncatan impuls (saltatori)', desc: 'Celah terbuka di antara dua selubung mielin tempat pertukaran ion sehingga impuls melompat sangat cepat.', analogy: 'Batu pijakan di sungai yang mempercepat langkah.' },
+      { id: 'sinapsis', name: 'Sinapsis', latin: 'Synapse', color: '#6C5CE7', role: 'Penghubung antarneuron', desc: 'Celah pertemuan antara terminal akson dan neuron berikutnya atau efektor. Impuls listrik diubah menjadi zat kimia neurotransmiter.', analogy: 'Perahu feri yang menyeberangkan pesan melintasi sungai.' }
+    ];
+
+    let activeNeuronId = 'dendrit';
+    let impulseActive = true;
+
+    function renderNeuron() {
+      const chips = document.getElementById('neuron-chips');
+      chips.innerHTML = NEURON_PARTS.map((p, i) =>
+        `<button class="part-btn ${p.id === activeNeuronId ? 'active' : ''}" onclick="selectNeuronPart('${p.id}')">${i + 1}. ${p.name.split(' (')[0]}</button>`
+      ).join('');
+
+      const part = NEURON_PARTS.find(p => p.id === activeNeuronId);
+      document.getElementById('neuron-detail-card').innerHTML = `
+        <div>
+          <div style="font-size:0.78rem;font-weight:800;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--border);">
+            <span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${part.color};margin-right:6px;"></span>
+            Struktur Neuron · ${part.latin}
+          </div>
+          <h4 style="font-size:1.4rem;margin-top:14px;">${part.name}</h4>
+          <div style="font-size:0.88rem;font-weight:800;color:var(--blue);margin-top:2px;">${part.role}</div>
+          <p style="margin-top:14px;font-size:0.95rem;color:#334155;">${part.desc}</p>
+          <div style="margin-top:16px;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:0.86rem;">
+            <strong style="color:var(--purple);">Analogi:</strong> ${part.analogy}
+          </div>
+        </div>
+        <div style="margin-top:20px;padding-top:12px;border-top:1px solid var(--border);font-size:0.78rem;color:var(--muted);display:flex;justify-content:space-between;">
+          <span>Klik bagian lain pada diagram</span>
+          <span class="mono-num" style="font-weight:800;">${NEURON_PARTS.findIndex(p => p.id === activeNeuronId) + 1} / 6</span>
+        </div>
+      `;
+    }
+
+    function selectNeuronPart(id) {
+      activeNeuronId = id;
+      renderNeuron();
+    }
+
+    function toggleImpulse() {
+      impulseActive = !impulseActive;
+      const line = document.getElementById('neuron-impulse-line');
+      const btn = document.getElementById('toggle-pulse-btn');
+      line.style.display = impulseActive ? 'block' : 'none';
+      btn.textContent = impulseActive ? '⏸ Hentikan Impuls' : '▶ Simulasikan Impuls';
+    }
+
+    // === SUB 2: FLIP CARDS ===
+    const CNS_CARDS = [
+      { title: 'Otak Besar', sub: 'Serebrum', bg: '#6C5CE7', dark: false, sum: 'Pusat kesadaran, berpikir, ingatan, dan seluruh gerak sadar.', detail: ['Mengatur kecerdasan, bahasa, dan memori.', 'Lobus oksipitalis mengolah penglihatan.', 'Lobus frontalis mengendalikan gerak sadar.'], ex: 'Membaca buku dan menjawab soal ujian.' },
+      { title: 'Otak Kecil', sub: 'Serebelum', bg: '#0984E3', dark: false, sum: 'Pusat koordinasi kerja otot rangka, postur, dan keseimbangan tubuh.', detail: ['Menyelaraskan gerakan halus dan presisi.', 'Menjaga tubuh tetap seimbang saat bergerak.', 'Mengatur tonus otot tubuh.'], ex: 'Menjaga keseimbangan saat bersepeda.' },
+      { title: 'Sumsum Lanjutan', sub: 'Medula Oblongata', bg: '#00CEC9', dark: true, sum: 'Mengatur fungsi vital tak sadar seperti jantung dan pernapasan.', detail: ['Mengatur laju denyut jantung & tekanan darah.', 'Mengatur ritme pernapasan.', 'Mengontrol batuk, bersin, dan menelan.'], ex: 'Jantung tetap berdetak teratur saat tidur.' },
+      { title: 'Sumsum Tulang Belakang', sub: 'Medula Spinalis', bg: '#FDCB6E', dark: true, sum: 'Penghubung impuls otak–tubuh sekaligus pusat kendali gerak refleks.', detail: ['Menyalurkan impuls sensorik dan motorik.', 'Memproses lengkung refleks secara cepat.', 'Dilindungi ruas-ruas tulang belakang.'], ex: 'Kaki menyentak saat tendon lutut diketuk.' }
+    ];
+
+    const PNS_CARDS = [
+      { title: 'Saraf Somatik', sub: 'Saraf Sadar', bg: '#0984E3', dark: false, sum: 'Mengatur otot rangka secara sadar (12 pasang kranial & 31 pasang spinal).', detail: ['Membawa impuls dari indra ke otak.', 'Mengirim perintah sadar ke otot rangka.', 'Bisa dimulai atau dihentikan sesuai kehendak.'], ex: 'Mengangkat tangan saat ingin bertanya.' },
+      { title: 'Saraf Simpatik', sub: 'Otonom · Mode Siaga', bg: '#6C5CE7', dark: false, sum: 'Memacu kerja organ saat darurat, panik, atau aktivitas berat (Fight or Flight).', detail: ['Mempercepat denyut jantung & napas.', 'Melebarkan pupil mata dan bronkus.', 'Menghambat aktivitas pencernaan sementara.'], ex: 'Jantung berdebar kencang saat presentasi.' },
+      { title: 'Saraf Parasimpatik', sub: 'Otonom · Mode Tenang', bg: '#00CEC9', dark: true, sum: 'Menenangkan organ dan mengoptimalkan pencernaan saat istirahat (Rest & Digest).', detail: ['Memperlambat denyut jantung kembali normal.', 'Mengecilkan pupil dan menyempitkan bronkus.', 'Merangsang gerak lambung dan sekresi enzim.'], ex: 'Tubuh rileks setelah selesai makan.' }
+    ];
+
+    function buildFlipCards(list, targetId) {
+      document.getElementById(targetId).innerHTML = list.map(c => {
+        const fg = c.dark ? '#0F172A' : '#FFFFFF';
+        const subFg = c.dark ? 'rgba(15,23,42,0.75)' : 'rgba(255,255,255,0.85)';
+        return `
+          <div class="flip-wrap">
+            <button class="flip-btn" onclick="this.classList.toggle('flipped')">
+              <div class="flip-face" style="background:${c.bg};color:${fg};">
+                <div>
+                  <div style="font-size:0.75rem;font-weight:800;color:${subFg};display:flex;justify-content:space-between;">
+                    <span>${c.sub}</span><span>↻ Balik</span>
+                  </div>
+                  <h4 style="font-size:1.35rem;margin-top:14px;">${c.title}</h4>
+                </div>
+                <div>
+                  <p style="font-size:0.92rem;font-weight:700;">${c.sum}</p>
+                  <div style="margin-top:12px;font-size:0.75rem;font-weight:800;color:${subFg};">Klik untuk melihat detail →</div>
+                </div>
+              </div>
+              <div class="flip-face flip-back">
+                <div>
+                  <div style="font-size:0.85rem;font-weight:800;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
+                    <span>${c.title}</span><span style="color:var(--purple);">Tutup ↻</span>
+                  </div>
+                  <ul style="margin-top:10px;padding-left:16px;font-size:0.82rem;color:#334155;display:flex;flex-direction:column;gap:6px;">
+                    ${c.detail.map(d => `<li>${d}</li>`).join('')}
+                  </ul>
+                </div>
+                <div style="background:var(--bg);padding:10px;border-radius:10px;font-size:0.78rem;">
+                  <strong>Contoh:</strong> ${c.ex}
+                </div>
+              </div>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // === SUB 3: FLOW DIAGRAM ===
+    const FLOW_DATA = {
+      sadar: {
+        scenario: 'Contoh Gerak Sadar: Mata melihat gelas air di meja lalu tangan terulur mengambilnya secara sadar (± 200–400 ms).',
+        steps: [
+          { short: 'Reseptor', role: 'Alat Indra', title: '1. Reseptor (Retina Mata)', detail: 'Fotoreseptor di mata menangkap bayangan gelas dan mengubahnya menjadi impuls saraf.' },
+          { short: 'Sensorik', role: 'Aferen', title: '2. Neuron Sensorik', detail: 'Saraf optik menghantarkan impuls penglihatan dari mata menuju otak besar.' },
+          { short: 'Otak Besar', role: 'Pusat Sadar', title: '3. Otak Besar (Serebrum)', detail: 'Korteks visual dan motorik menganalisis objek lalu memutuskan secara sadar untuk meraih gelas.' },
+          { short: 'Motorik', role: 'Eferen', title: '4. Neuron Motorik', detail: 'Impuls perintah bergerak turun lewat sumsum tulang belakang ke saraf motorik lengan.' },
+          { short: 'Efektor', role: 'Otot Rangka', title: '5. Efektor (Otot Lengan)', detail: 'Otot lengan dan jari berkontraksi untuk mengangkat gelas air.' }
+        ]
+      },
+      refleks: {
+        scenario: 'Contoh Gerak Refleks: Jari menyentuh panci panas dan tangan langsung tertarik sebelum sempat berpikir (± 30–70 ms).',
+        steps: [
+          { short: 'Reseptor', role: 'Indra Kulit', title: '1. Reseptor Kulit', detail: 'Reseptor panas dan nyeri di kulit jari mendeteksi suhu tinggi mendadak.' },
+          { short: 'Sensorik', role: 'Aferen', title: '2. Neuron Sensorik', detail: 'Impuls darurat meluncur cepat lewat saraf sensorik lengan menuju sumsum tulang belakang.' },
+          { short: 'Sumsum T. Belakang', role: 'Lengkung Refleks', title: '3. Sumsum Tulang Belakang', detail: 'Interneuron langsung memintas impuls ke neuron motorik tanpa menunggu perintah otak besar.' },
+          { short: 'Motorik', role: 'Eferen', title: '4. Neuron Motorik', detail: 'Perintah darurat dikirim cepat menuju otot biseps lengan.' },
+          { short: 'Efektor', role: 'Otot Lengan', title: '5. Efektor (Otot Lengan)', detail: 'Otot lengan berkontraksi cepat menarik tangan menjauhi panci panas!' }
+        ]
+      }
+    };
+
+    let flowMode = 'sadar';
+    let flowIndex = 0;
+    let flowInterval = null;
+
+    function renderFlow() {
+      const data = FLOW_DATA[flowMode];
+      document.getElementById('flow-scenario').textContent = data.scenario;
+      document.getElementById('flow-nodes').innerHTML = data.steps.map((s, i) => `
+        <button class="flow-node ${i === flowIndex ? 'current' : i < flowIndex ? 'passed' : ''}" onclick="setFlowStep(${i})">
+          <div class="mono-num" style="font-size:0.72rem;font-weight:800;margin-bottom:6px;opacity:0.85;">0${i + 1}</div>
+          <div style="font-weight:800;font-size:0.9rem;">${s.short}</div>
+          <div style="font-size:0.75rem;opacity:0.78;">${s.role}</div>
+        </button>
+      `).join('');
+
+      const cur = data.steps[flowIndex];
+      document.getElementById('flow-detail').innerHTML = `
+        <div style="font-size:0.75rem;font-weight:800;color:var(--purple);">Langkah ${flowIndex + 1} dari 5 · ${cur.role}</div>
+        <h4 style="font-size:1.1rem;margin:4px 0;">${cur.title}</h4>
+        <p style="font-size:0.92rem;color:#334155;">${cur.detail}</p>
+      `;
+      document.getElementById('flow-prev').disabled = flowIndex === 0;
+      document.getElementById('flow-next').disabled = flowIndex === 4;
+    }
+
+    function setFlowMode(m) {
+      stopAutoFlow();
+      flowMode = m;
+      flowIndex = 0;
+      document.getElementById('mode-sadar-btn').classList.toggle('active', m === 'sadar');
+      document.getElementById('mode-refleks-btn').classList.toggle('active', m === 'refleks');
+      renderFlow();
+    }
+
+    function setFlowStep(i) { stopAutoFlow(); flowIndex = i; renderFlow(); }
+    function stepFlow(delta) { stopAutoFlow(); flowIndex = Math.max(0, Math.min(4, flowIndex + delta)); renderFlow(); }
+    function stopAutoFlow() {
+      if (flowInterval) { clearInterval(flowInterval); flowInterval = null; }
+      document.getElementById('flow-play').textContent = '▶ Putar';
+    }
+    function toggleAutoFlow() {
+      if (flowInterval) { stopAutoFlow(); return; }
+      if (flowIndex >= 4) { flowIndex = 0; renderFlow(); }
+      document.getElementById('flow-play').textContent = '⏸ Jeda';
+      flowInterval = setInterval(() => {
+        if (flowIndex >= 4) { stopAutoFlow(); return; }
+        flowIndex++;
+        renderFlow();
+      }, 1700);
+    }
+
+    // === TAB 3: REFLEX SIMULATOR ===
+    let reflexState = 'idle';
+    let reflexTimeout = null;
+    let reflexStart = 0;
+    let reflexHistory = [];
+
+    function updatePad(cls, title, sub) {
+      const pad = document.getElementById('reflex-pad');
+      pad.className = 'reflex-pad ' + cls;
+      document.getElementById('pad-title').textContent = title;
+      document.getElementById('pad-sub').textContent = sub;
+    }
+
+    function handleReflexClick() {
+      if (reflexState === 'idle' || reflexState === 'result' || reflexState === 'early') {
+        clearTimeout(reflexTimeout);
+        reflexState = 'waiting';
+        updatePad('pad-waiting', 'Bersiap... Tunggu Tosca!', 'Jangan klik dulu sampai warna kotak berubah menjadi tosca.');
+        const delay = 1500 + Math.floor(Math.random() * 2800);
+        reflexTimeout = setTimeout(() => {
+          reflexStart = performance.now();
+          reflexState = 'ready';
+          updatePad('pad-ready', 'KLIK SEKARANG!', 'Kirim impuls motorik ke jari secepat mungkin!');
+        }, delay);
+      } else if (reflexState === 'waiting') {
+        clearTimeout(reflexTimeout);
+        reflexState = 'early';
+        updatePad('pad-early', 'Terlalu Cepat!', 'Kamu mengklik sebelum warna berubah. Klik lagi untuk mengulang.');
+      } else if (reflexState === 'ready') {
+        const ms = Math.round(performance.now() - reflexStart);
+        reflexState = 'result';
+        reflexHistory.unshift(ms);
+        reflexHistory = reflexHistory.slice(0, 8);
+        updatePad('pad-result', ms + ' milidetik', 'Klik area ini lagi untuk mencoba mengalahkan rekormu.');
+        renderReflexStats(ms);
+      }
+    }
+
+    function renderReflexStats(lastMs) {
+      document.getElementById('stat-last').textContent = lastMs + ' ms';
+      const best = Math.min(...reflexHistory);
+      const avg = Math.round(reflexHistory.reduce((a, b) => a + b, 0) / reflexHistory.length);
+      document.getElementById('stat-best').textContent = best + ' ms';
+      document.getElementById('stat-avg').textContent = avg + ' ms';
+
+      let cat = 'Cukup Baik';
+      let note = 'Koordinasi sinyal visual dan otot jari berjalan lancar.';
+      if (lastMs < 200) { cat = 'Sangat Cepat!'; note = 'Hantaran impuls mata → otak besar → jari bekerja luar biasa cepat!'; }
+      else if (lastMs <= 300) { cat = 'Cepat & Normal'; note = 'Sesuai rata-rata kecepatan reaksi visual manusia (200–300 ms).'; }
+      else if (lastMs > 400) { cat = 'Perlu Fokus'; note = 'Kelelahan atau kurang konsentrasi dapat memperlambat proses di sinapsis.'; }
+
+      document.getElementById('reflex-feedback').innerHTML = `<strong>${cat} (${lastMs} ms)</strong> — ${note}`;
+    }
+
+    function resetReflexStats() {
+      clearTimeout(reflexTimeout);
+      reflexHistory = [];
+      reflexState = 'idle';
+      updatePad('pad-idle', 'Klik Area Ini untuk Mulai', 'Tunggu sampai warna kotak berubah menjadi Tosca, lalu klik secepat mungkin.');
+      document.getElementById('stat-last').textContent = '—';
+      document.getElementById('stat-best').textContent = '—';
+      document.getElementById('stat-avg').textContent = '—';
+      document.getElementById('reflex-feedback').textContent = 'Lakukan minimal 1 uji klik untuk mengetahui kategori kecepatan reaksimu.';
+    }
+
+    // === TAB 4: KUIS INTERAKTIF (10 SOAL C1-C4) ===
+    const QUIZ_DATA = [
+      { lvl: 'C1 · Struktur Neuron', q: 'Bagian neuron yang berfungsi menerima impuls awal dari reseptor atau sel saraf lain adalah...', opts: ['Akson', 'Dendrit', 'Selubung Mielin', 'Nodus Ranvier'], ans: 1, exp: 'Dendrit berupa penjuluran pendek bercabang untuk menerima impuls masuk menuju badan sel.' },
+      { lvl: 'C2 · Konduksi Impuls', q: 'Mengapa akson bermielin menghantarkan impuls jauh lebih cepat daripada akson tak bermielin?', opts: ['Mielin menghasilkan ATP', 'Impuls melompat antar Nodus Ranvier (konduksi saltatori)', 'Mielin memperpendek akson', 'Badan sel mendorong cairan saraf'], ans: 1, exp: 'Selubung mielin bersifat isolator sehingga impuls melompat cepat dari satu Nodus Ranvier ke nodus berikutnya.' },
+      { lvl: 'C1 · Sinapsis', q: 'Zat kimia penghantar sinyal di celah sinapsis disebut...', opts: ['Hemoglobin', 'Neurotransmiter', 'Mioglobin', 'Insulin'], ans: 1, exp: 'Neurotransmiter (seperti asetilkolin/dopamin) membawa pesan kimia melintasi celah sinapsis.' },
+      { lvl: 'C2 · Fungsi Otak', q: 'Cedera pada bagian belakang bawah kepala menyebabkan gangguan keseimbangan tubuh saat berjalan. Bagian otak yang terganggu adalah...', opts: ['Otak besar (Serebrum)', 'Otak kecil (Serebelum)', 'Sumsum lanjutan', 'Hipotalamus'], ans: 1, exp: 'Otak kecil (serebelum) mengatur koordinasi otot rangka, postur, dan keseimbangan tubuh.' },
+      { lvl: 'C2 · Medula Oblongata', q: 'Saat tidur lelap, jantung tetap berdetak dan paru-paru tetap bernapas secara otomatis. Pusat pengendalinya adalah...', opts: ['Medula oblongata (Sumsum lanjutan)', 'Lobus oksipitalis', 'Saraf somatik', 'Serebelum'], ans: 0, exp: 'Sumsum lanjutan (medula oblongata) mengatur fungsi vital tak sadar seperti denyut jantung dan pernapasan.' },
+      { lvl: 'C3 · Saraf Otonom', q: 'Saat gugup sebelum tampil, pupil mata melebar, jantung berdebar cepat, dan mulut terasa kering. Aktivitas ini dipicu oleh...', opts: ['Saraf parasimpatik', 'Saraf somatik', 'Saraf simpatik', 'Serebelum'], ans: 2, exp: 'Saraf simpatik bekerja pada kondisi siaga/stres (fight or flight) dengan memacu jantung dan melebarkan pupil.' },
+      { lvl: 'C2 · Gerak Refleks', q: 'Urutan jalannya impuls pada gerak refleks saat kaki menginjak paku adalah...', opts: ['Reseptor → Motorik → Otak → Sensorik → Efektor', 'Reseptor → Sensorik → Sumsum tulang belakang → Motorik → Efektor', 'Reseptor → Sensorik → Otak besar → Motorik → Efektor', 'Efektor → Sensorik → Sumsum lanjutan → Motorik → Reseptor'], ans: 1, exp: 'Gerak refleks melewati lengkung refleks yang berpusat di sumsum tulang belakang.' },
+      { lvl: 'C3 · Jenis Neuron', q: 'Jika neuron motorik pada lengan kanan rusak parah sementara neuron sensoriknya normal, kondisi pasien adalah...', opts: ['Tidak terasa sentuhan tapi tetap bisa bergerak', 'Masih merasakan sentuhan/nyeri tetapi tangan sulit digerakkan', 'Tangan bergerak tak terkendali', 'Kedua kaki ikut lumpuh'], ans: 1, exp: 'Neuron sensorik tetap mengirim rasa ke otak, tetapi perintah gerak dari pusat ke otot terputus.' },
+      { lvl: 'C4 (HOTS) · Sinapsis & Racun', q: 'Racun kurare memblokir reseptor asetilkolin di celah sinapsis otot rangka. Dampak fisiologis yang terjadi adalah...', opts: ['Otot kejang terus-menerus', 'Impuls gagal memicu kontraksi sehingga otot lumpuh', 'Impuls di dendrit menjadi dua kali lebih cepat', 'Mielin terkelupas'], ans: 1, exp: 'Karena neurotransmiter tidak dapat berikatan dengan reseptor otot, perintah kontraksi gagal diteruskan sehingga otot lemas/lumpuh.' },
+      { lvl: 'C4 (HOTS) · Analisis Klinis', q: 'Seorang pasien tidak menunjukkan refleks lutut saat tendon diketuk, namun ia masih bisa menendang secara sadar. Gangguan kemungkinan besar terletak pada...', opts: ['Korteks motorik otak besar', 'Otot paha depan', 'Neuron sensorik atau interneuron lengkung refleks di sumsum tulang belakang', 'Sumsum lanjutan'], ans: 2, exp: 'Kemampuan menendang sadar membuktikan otot dan otak normal; kegagalan refleks menandakan gangguan lokal di lengkung refleks.' }
+    ];
+
+    let qIdx = 0;
+    let qAnswers = {};
+    let qSeconds = 0;
+    let qTimer = null;
+
+    function startQuizTimer() {
+      clearInterval(qTimer);
+      qTimer = setInterval(() => {
+        qSeconds++;
+        const el = document.getElementById('quiz-clock');
+        if (el) {
+          const m = String(Math.floor(qSeconds / 60)).padStart(2, '0');
+          const s = String(qSeconds % 60).padStart(2, '0');
+          el.textContent = m + ':' + s;
+        }
+      }, 1000);
+    }
+
+    function renderQuiz() {
+      const box = document.getElementById('quiz-container');
+      const cur = QUIZ_DATA[qIdx];
+      const chosen = qAnswers[qIdx];
+      const answered = chosen !== undefined;
+      const pct = Math.round(((qIdx + 1) / QUIZ_DATA.length) * 100);
+      const letters = ['A', 'B', 'C', 'D'];
+      const m = String(Math.floor(qSeconds / 60)).padStart(2, '0');
+      const s = String(qSeconds % 60).padStart(2, '0');
+
+      box.innerHTML = `
+        <div class="card" style="margin-bottom:16px;padding:18px 24px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:0.9rem;">
+            <span>Soal <span class="mono-num">${qIdx + 1}</span> dari <span class="mono-num">${QUIZ_DATA.length}</span></span>
+            <span class="mono-num" id="quiz-clock" style="color:var(--purple);">${m}:${s}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:0.78rem;font-weight:800;color:var(--purple);margin-bottom:8px;">${cur.lvl}</div>
+          <h3 style="font-size:1.15rem;margin-bottom:20px;">${cur.q}</h3>
+          <div>
+            ${cur.opts.map((opt, idx) => {
+              let cls = '';
+              let tag = '';
+              if (answered) {
+                if (idx === cur.ans) { cls = 'correct'; tag = '<span style="color:var(--success);font-size:0.78rem;">✓ Benar</span>'; }
+                else if (idx === chosen) { cls = 'wrong'; tag = '<span style="color:var(--danger);font-size:0.78rem;">✕ Pilihanmu</span>'; }
+              }
+              return `
+                <button class="opt-btn ${cls}" ${answered ? 'disabled' : ''} onclick="answerQuiz(${idx})">
+                  <span style="display:flex;align-items:center;gap:12px;">
+                    <span class="opt-letter">${letters[idx]}</span>
+                    <span>${opt}</span>
+                  </span>
+                  ${tag}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${answered ? `
+            <div style="margin-top:16px;padding:16px;border-radius:12px;border:1px solid ${chosen === cur.ans ? 'rgba(5,150,105,0.35)' : 'rgba(220,38,38,0.35)'};background:${chosen === cur.ans ? 'rgba(5,150,105,0.08)' : 'rgba(220,38,38,0.08)'};">
+              <div style="font-weight:800;font-size:0.92rem;color:${chosen === cur.ans ? '#065F46' : '#991B1B'};margin-bottom:4px;">
+                ${chosen === cur.ans ? '✓ Jawaban Benar!' : '✕ Kurang Tepat (Kunci: ' + letters[cur.ans] + ')'}
+              </div>
+              <p style="font-size:0.9rem;"><strong>Pembahasan:</strong> ${cur.exp}</p>
+              <div style="margin-top:14px;text-align:right;">
+                <button class="btn btn-primary" onclick="nextQuiz()">${qIdx < QUIZ_DATA.length - 1 ? 'Soal Berikutnya →' : 'Lihat Hasil Akhir →'}</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function answerQuiz(optIdx) {
+      if (qAnswers[qIdx] !== undefined) return;
+      qAnswers[qIdx] = optIdx;
+      renderQuiz();
+    }
+
+    function nextQuiz() {
+      if (qIdx < QUIZ_DATA.length - 1) {
+        qIdx++;
+        renderQuiz();
+      } else {
+        clearInterval(qTimer);
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      const correct = QUIZ_DATA.reduce((acc, q, i) => acc + (qAnswers[i] === q.ans ? 1 : 0), 0);
+      const score = Math.round((correct / QUIZ_DATA.length) * 100);
+      let badge = 'Calon Neurosaintis';
+      if (score >= 90) badge = 'Master Neurologi';
+      else if (score >= 75) badge = 'Penjelajah Saraf';
+      else if (score >= 60) badge = 'Pengamat Impuls';
+
+      const m = String(Math.floor(qSeconds / 60)).padStart(2, '0');
+      const s = String(qSeconds % 60).padStart(2, '0');
+
+      document.getElementById('quiz-container').innerHTML = `
+        <div class="card" style="text-align:center;padding:36px 24px;">
+          <div style="font-size:0.8rem;font-weight:800;color:var(--muted);">Hasil Evaluasi Kuis · Lencana Diraih</div>
+          <h3 style="font-size:2rem;margin:8px 0;color:var(--purple);">${badge}</h3>
+          <div class="grid-3" style="max-width:520px;margin:24px auto;">
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;">
+              <div style="font-size:0.75rem;color:var(--muted);font-weight:700;">Skor Total</div>
+              <div class="mono-num" style="font-size:1.8rem;font-weight:800;color:var(--purple);">${score}</div>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;">
+              <div style="font-size:0.75rem;color:var(--muted);font-weight:700;">Benar</div>
+              <div class="mono-num" style="font-size:1.8rem;font-weight:800;color:var(--success);">${correct}/${QUIZ_DATA.length}</div>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;">
+              <div style="font-size:0.75rem;color:var(--muted);font-weight:700;">Waktu</div>
+              <div class="mono-num" style="font-size:1.8rem;font-weight:800;">${m}:${s}</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px;">
+            <button class="btn btn-primary btn-lg" onclick="restartQuiz()">↺ Ulangi Kuis</button>
+            <button class="btn btn-outline" onclick="switchTab('materi')">Pelajari Materi</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function restartQuiz() {
+      qIdx = 0;
+      qAnswers = {};
+      qSeconds = 0;
+      startQuizTimer();
+      renderQuiz();
+    }
+
+    // === BACKSOUND MUSIC (AVATAR-INSPIRED PENTATONIC SYNTH + MP3 UPLOAD) ===
+    const AVATAR_NOTES = {
+      A2: 110.0, Bb2: 116.54, C3: 130.81, D3: 146.83, A3: 220.0,
+      D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, Bb4: 466.16,
+      C5: 523.25, D5: 587.33, E5: 659.25
+    };
+    const AVATAR_SEQ = [
+      { k: 'D5', b: 'D3', f: 'A4', d: 3.2 }, { k: 'A4' }, { k: 'F4' }, { k: 'A4' }, { k: 'C5' }, { k: 'A4' }, { k: 'F4' }, { k: 'E4' },
+      { k: 'D5', b: 'Bb2', f: 'F4', d: 3.2 }, { k: 'Bb4' }, { k: 'F4' }, { k: 'Bb4' }, { k: 'D5' }, { k: 'C5' }, { k: 'Bb4' }, { k: 'A4' },
+      { k: 'C5', b: 'C3', f: 'G4', d: 3.2 }, { k: 'G4' }, { k: 'E4' }, { k: 'G4' }, { k: 'E5' }, { k: 'C5' }, { k: 'G4' }, { k: 'E4' },
+      { k: 'A4', b: 'A2', f: 'D5', d: 3.2 }, { k: 'F4' }, { k: 'D4' }, { k: 'F4' }, { k: 'A4' }, { k: 'G4' }, { k: 'F4' }, { k: 'E4' }
+    ];
+
+    let audioCtx = null, masterGain = null, delayNode = null, synthTimer = null, synthStep = 0;
+    let musicPlaying = false, musicManuallyPaused = false, musicVolume = 0.45, customOstUrl = null;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = musicVolume;
+        delayNode = audioCtx.createDelay(1.0);
+        delayNode.delayTime.value = 0.36;
+        const fb = audioCtx.createGain(); fb.gain.value = 0.24;
+        const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1450;
+        delayNode.connect(lp); lp.connect(fb); fb.connect(delayNode);
+        lp.connect(masterGain); masterGain.connect(audioCtx.destination);
+      }
+    }
+
+    function playKalimbaNote(freq, t) {
+      const osc = audioCtx.createOscillator(), env = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(0.24, t + 0.012);
+      env.gain.exponentialRampToValueAtTime(0.0008, t + 1.15);
+      osc.connect(env); env.connect(masterGain); env.connect(delayNode);
+      osc.start(t); osc.stop(t + 1.25);
+    }
+
+    function playFluteNote(freq, t, dur) {
+      const osc = audioCtx.createOscillator(), lfo = audioCtx.createOscillator(), lfoG = audioCtx.createGain();
+      const flt = audioCtx.createBiquadFilter(), env = audioCtx.createGain();
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, t);
+      lfo.type = 'sine'; lfo.frequency.setValueAtTime(4.6, t); lfoG.gain.setValueAtTime(2.6, t);
+      lfo.connect(lfoG); lfoG.connect(osc.frequency);
+      flt.type = 'lowpass'; flt.frequency.setValueAtTime(1100, t);
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(0.09, t + 0.45);
+      env.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      osc.connect(flt); flt.connect(env); env.connect(masterGain); env.connect(delayNode);
+      osc.start(t); lfo.start(t); osc.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+    }
+
+    function playBassNote(freq, t) {
+      const osc = audioCtx.createOscillator(), env = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(0.14, t + 0.4);
+      env.gain.exponentialRampToValueAtTime(0.0008, t + 3.4);
+      osc.connect(env); env.connect(masterGain);
+      osc.start(t); osc.stop(t + 3.5);
+    }
+
+    function synthTick() {
+      if (!musicPlaying || !audioCtx) return;
+      const step = AVATAR_SEQ[synthStep % AVATAR_SEQ.length];
+      const now = audioCtx.currentTime + 0.02;
+      if (step.k && AVATAR_NOTES[step.k]) playKalimbaNote(AVATAR_NOTES[step.k], now);
+      if (step.b && AVATAR_NOTES[step.b]) playBassNote(AVATAR_NOTES[step.b], now);
+      if (step.f && AVATAR_NOTES[step.f]) playFluteNote(AVATAR_NOTES[step.f], now, step.d || 2.8);
+      synthStep = (synthStep + 1) % AVATAR_SEQ.length;
+    }
+
+    function updateMusicButtonUI() {
+      const btn = document.getElementById('music-play-btn');
+      if (musicPlaying) {
+        btn.textContent = '⏸ Jeda Musik';
+        btn.style.background = '#6C5CE7';
+        btn.style.color = '#FFFFFF';
+      } else {
+        btn.textContent = '▶ Putar Musik Avatar';
+        btn.style.background = '#F1F5F9';
+        btn.style.color = '#1E293B';
+      }
+    }
+
+    async function startBacksound() {
+      if (musicManuallyPaused) return false;
+      const audioEl = document.getElementById('custom-ost-audio');
+      if (customOstUrl) {
+        clearInterval(synthTimer); synthTimer = null;
+        audioEl.volume = musicVolume;
+        audioEl.loop = true;
+        try {
+          await audioEl.play();
+          musicPlaying = true;
+          updateMusicButtonUI();
+          return true;
+        } catch {
+          musicPlaying = false;
+          updateMusicButtonUI();
+          return false;
+        }
+      } else {
+        ensureAudioCtx();
+        if (audioCtx.state === 'suspended') {
+          try { await audioCtx.resume(); } catch {}
+        }
+        if (audioCtx.state !== 'running') {
+          musicPlaying = false;
+          updateMusicButtonUI();
+          return false;
+        }
+        if (!synthTimer) {
+          musicPlaying = true;
+          synthTick();
+          synthTimer = setInterval(synthTick, 460);
+        }
+        musicPlaying = true;
+        updateMusicButtonUI();
+        return true;
+      }
+    }
+
+    function stopBacksound() {
+      musicPlaying = false;
+      clearInterval(synthTimer); synthTimer = null;
+      const audioEl = document.getElementById('custom-ost-audio');
+      if (audioEl) audioEl.pause();
+      updateMusicButtonUI();
+    }
+
+    function toggleBacksound() {
+      if (musicPlaying) { musicManuallyPaused = true; stopBacksound(); }
+      else { musicManuallyPaused = false; startBacksound(); }
+    }
+
+    function startLearningWithMusic() {
+      if (!musicPlaying && !musicManuallyPaused) startBacksound();
+      switchTab('materi');
+    }
+
+    function toggleMusicPanel() {
+      document.getElementById('music-panel').classList.toggle('open');
+    }
+
+    function setMusicVolume(val) {
+      musicVolume = Number(val) / 100;
+      document.getElementById('music-vol-label').textContent = val + '%';
+      if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(musicVolume, audioCtx.currentTime, 0.05);
+      const audioEl = document.getElementById('custom-ost-audio');
+      if (audioEl) audioEl.volume = musicVolume;
+    }
+
+    function handleCustomOstUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (customOstUrl) URL.revokeObjectURL(customOstUrl);
+      customOstUrl = URL.createObjectURL(file);
+      const audioEl = document.getElementById('custom-ost-audio');
+      audioEl.src = customOstUrl;
+      document.getElementById('music-track-title').textContent = file.name.replace(/\.[^/.]+$/, '');
+      document.getElementById('reset-synth-btn').style.display = 'block';
+      clearInterval(synthTimer); synthTimer = null;
+      musicManuallyPaused = false;
+      startBacksound();
+    }
+
+    function resetToBuiltInSynth() {
+      const audioEl = document.getElementById('custom-ost-audio');
+      audioEl.pause();
+      if (customOstUrl) URL.revokeObjectURL(customOstUrl);
+      customOstUrl = null;
+      document.getElementById('music-track-title').innerHTML = 'Nuansa Avatar · Kalimba &amp; Seruling';
+      document.getElementById('reset-synth-btn').style.display = 'none';
+      if (musicPlaying) { synthTimer = null; startBacksound(); }
+    }
+
+    async function tryAutoPlayOnOpen() {
+      if (musicManuallyPaused) return;
+      const ok = await startBacksound();
+      if (ok) {
+        window.removeEventListener('pointerdown', unlockAudioOnGesture);
+        window.removeEventListener('keydown', unlockAudioOnGesture);
+        window.removeEventListener('touchstart', unlockAudioOnGesture);
+      }
+    }
+
+    function unlockAudioOnGesture() {
+      tryAutoPlayOnOpen();
+    }
+
+    // Init
+    renderNeuron();
+    buildFlipCards(CNS_CARDS, 'cns-cards');
+    buildFlipCards(PNS_CARDS, 'pns-cards');
+    renderFlow();
+    startQuizTimer();
+    renderQuiz();
+    tryAutoPlayOnOpen();
+    window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
+    window.addEventListener('keydown', unlockAudioOnGesture, { passive: true });
+    window.addEventListener('touchstart', unlockAudioOnGesture, { passive: true });
+  </script>
+</body>
+</html>

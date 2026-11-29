@@ -1,0 +1,6 @@
+{
+  "name": "NeuroLab — Media Pembelajaran Sistem Saraf Manusia",
+  "description": "Media Pembelajaran Interaktif (MPI) Sistem Saraf pada Manusia untuk jenjang SMP dan SMA dengan diagram neuron SVG, kartu flip interaktif, simulasi uji refleks, dan kuis HOTS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
